@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu Treino Vocal</title>
+<meta name="claude:search" content="Aplicativo de rotina vocal diária para celular, em português. Traz treino guiado com cronômetro, orientações para samba e balada, sequência semanal e diário de evolução.">
+<style>
+:root{--bg:#f2f5f8;--card:#fff;--ink:#17283a;--muted:#566879;--line:#d8e1e8;--main:#18324b;--on:#fff;--soft:#e5eef5;--hot:#f2b544;--ok:#1f7a4d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a26;--card:#182634;--ink:#eaf1f7;--muted:#a3b5c5;--line:#2c3e50;--main:#b6d6e8;--on:#10202f;--soft:#223447;--hot:#f2b544;--ok:#6fcf9b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a26;--card:#182634;--ink:#eaf1f7;--muted:#a3b5c5;--line:#2c3e50;--main:#b6d6e8;--on:#10202f;--soft:#223447;--hot:#f2b544;--ok:#6fcf9b}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
+main{max-width:560px;margin:auto;padding:20px 16px 100px}
+h1{font-size:28px;margin:0;line-height:1.15}h2{font-size:18px;margin:24px 0 8px}p{margin:6px 0}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+button{font:inherit;font-weight:650;min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--soft);color:var(--ink);cursor:pointer}
+button.primary{background:var(--main);color:var(--on)}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wide{width:100%;min-height:58px;font-size:18px;margin-top:12px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.week button{padding:0;border-radius:99px;font-size:13px;min-width:0}
+.week .on{background:var(--ok);color:var(--card)}.week .now{box-shadow:0 0 0 3px var(--hot)}
+.bar{display:flex;gap:4px;margin:10px 0}.bar i{height:8px;flex:1;border-radius:9px;background:var(--soft)}.bar i.on{background:var(--ok)}
+.step{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 0}
+.step details{flex:1}summary{cursor:pointer;min-height:48px;display:flex;flex-direction:column;justify-content:center;font-weight:650}
+.tick{width:48px;height:48px;padding:0;border-radius:50%;flex:none}.done .tick{background:var(--ok);color:var(--card)}
+label{display:flex;gap:12px;align-items:center;min-height:48px}input{width:24px;height:24px;flex:none;accent-color:var(--ok)}
+textarea{width:100%;min-height:120px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:3}
+nav button{flex:1;background:none;color:var(--muted);font-size:13px;padding:4px}nav button[aria-current=page]{background:var(--soft);color:var(--ink)}
+#player{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+#player>div{max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+#clock{font-size:min(26vw,120px);font-weight:750;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2;margin:auto 0 0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="view"></main>
+<nav aria-label="Seções"></nav>
+<div id="player" role="dialog" aria-modal="true" aria-label="Treino guiado" hidden></div>
+<script>
+const EX=[
+['Preparação respiratória',5,'Inspire tranquilamente, sem elevar os ombros. Solte o ar em “SSSS” de modo contínuo; depois, experimente pulsos suaves de ar. Não prenda nem empurre a respiração.'],
+['Aquecimento vocal',5,'Faça vibração de lábios (“motorzinho”), vibração de língua (“trrrrr”), som de “M” com a boca fechada e deslizes suaves do grave ao agudo e de volta.'],
+['Afinação e extensão',7,'Cante sequências de três notas e escalas de cinco notas. Suba e desça gradualmente de tonalidade. Toque uma nota no violão ou teclado, reproduza-a com a voz e confira a afinação.'],
+['Timbres e ressonância',8,'Experimente sons suaves em “NG” (como o final de “sing”), “M”, “N” e “V”. Alterne sons mais encorpados e mais leves, sempre em região confortável.'],
+['Repertório e interpretação',12,'Escolha um trecho curto de uma das músicas. Trabalhe afinação, duração das notas, intensidade, articulação das palavras e intenção da frase. Grave uma tentativa e escute.']];
+const PLAN=['Descanso vocal','Técnica geral + balada','Técnica + samba','Afinação + vocalizes longos','Técnica + alternância de registros','Interpretação das duas músicas','Simulação de apresentação + gravação'];
+const SONG=['Sei qual emoção quero transmitir nesta frase.','As palavras estão claras.','Consigo variar a intensidade sem tensão.','Sei onde respirar sem interromper o sentido da frase.'];
+const SELF=['Estou afinando melhor?','Consigo sustentar as notas sem oscilar?','Minha voz está livre, sem esforço excessivo?','Consigo controlar a intensidade?','As palavras estão claras?','Estou transmitindo a emoção pretendida?'];
+const CARE='Pratique sem dor ou aperto. Se surgir dor, ardor, rouquidão ou desconforto, pare. Não force agudos, graves, volume nem duração.';
+const KEY='meuTreinoVocal_v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.days=S.days||{};S.notes=S.notes||[];S.songs=S.songs||{};S.self=S.self||{};
+let stored=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){stored=false}};
+const $=s=>document.querySelector(s);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=()=>add(new Date(),-((new Date().getDay()+6)%7));
+const day=k=>S.days[k||key(new Date())]||{};
+const set=(i,v)=>{const k=key(new Date());(S.days[k]=S.days[k]||{})[i]=v;save()};
+const did=d=>{const x=day(key(d));return x.m||EX.some((_,i)=>x[i])};
+function streak(){let d=new Date(),n=0;if(!did(d))d=add(d,-1);for(let i=0;i<999;i++,d=add(d,-1)){if(did(d))n++;else if(d.getDay())break}return n}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const checks=(list,group,id)=>list.map((t,i)=>`<label><input type="checkbox" data-g="${group}" data-id="${id}" data-i="${i}" ${S[group][id]?.[i]?'checked':''}>${t}</label>`).join('');
+let tab='hoje',draft='';
+const TABS={hoje:'Hoje',musicas:'Músicas',semana:'Semana',diario:'Diário'};
+const views={
+hoje(){const now=new Date(),d=day(),n=EX.filter((_,i)=>d[i]).length,left=EX.reduce((a,e,i)=>a+(d[i]?0:e[1]),0),s=streak(),rest=!now.getDay();
+return `<p class="muted">${now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${PLAN[now.getDay()]}</h1>
+<p class="muted">${s?`${s} ${s>1?'dias':'dia'} de prática em sequência`:'Comece hoje a sua sequência'}</p>
+<div class="bar" role="img" aria-label="${n} de 5 etapas">${EX.map((_,i)=>`<i class="${d[i]?'on':''}"></i>`).join('')}</div>
+<p>${n==5?'Treino completo. Agora descanse a voz e anote o que percebeu.':`${n} de 5 etapas, faltam ${left} min`}</p>
+${rest?'<p class="card">Hoje o plano é descansar a voz. Volte amanhã.</p>':''}
+<button class="wide ${rest?'':'primary'}" data-a="${n==5?'note':'go'}">${n==5?'Escrever no diário':n?'Continuar treino':rest?'Treinar mesmo assim':'Começar treino'}</button>
+<h2>Etapas</h2>${EX.map((e,i)=>`<div class="step ${d[i]?'done':''}"><button class="tick" data-a="tick" data-i="${i}" aria-pressed="${!!d[i]}" aria-label="Concluir ${e[0]}">${d[i]?'✓':i+1}</button><details><summary>${e[0]}<span class="muted">${e[1]} min</span></summary><p>${e[2]}</p><button data-a="go" data-i="${i}">Praticar esta etapa</button></details></div>`).join('')}
+<p class="card"><b>Cuide da voz.</b> ${CARE}</p>`},
+musicas(){return `<h1>Minhas músicas</h1>
+<div class="card"><h2 style="margin-top:0">Balada lenta: vocalizes longos</h2><p>Priorize sustentação confortável, estabilidade da afinação, controle do ar e finalização das frases.</p><p><b>Exercício:</b> escolha uma nota confortável e sustente “UUU” por alguns segundos. Procure manter afinação e volume estáveis; não tente alcançar duração máxima.</p><p class="muted">Na música: trabalhe os finais das frases, as ligações entre notas e os crescendos e diminuendos graduais.</p></div>
+<div class="card"><h2 style="margin-top:0">Samba: drama e mudança de timbre</h2><p>Trabalhe presença na voz de peito sem apertar a garganta e leveza na voz de cabeça sem perder a sustentação.</p><p><b>Exercício:</b> em região confortável, alterne sons leves em “M” ou “NG” com sons um pouco mais encorpados em “V” ou “N”. Faça transições pequenas e suaves, sem empurrar a voz.</p><p class="muted">Na música: identifique a intenção de cada frase. Intensidade não é sinônimo de força; uma frase dramática também pode ser contida.</p></div>
+<h2>Checklist de interpretação de hoje</h2>${checks(SONG,'songs',key(new Date()))}`},
+semana(){const m=monday(),t=key(new Date());let n=0;
+const dots=[...'STQQSSD'].map((l,i)=>{const d=add(m,i),k=key(d),on=did(d);if(on)n++;return `<button class="${on?'on':''} ${k==t?'now':''}" data-a="day" data-k="${k}" aria-pressed="${!!on}" aria-label="${PLAN[d.getDay()]}, ${d.getDate()}" ${k>t?'disabled style="opacity:.4"':''}>${on?'✓':l}</button>`}).join('');
+return `<h1>Sua semana</h1><p class="muted">${n} de 7 dias praticados. O treino marca o dia sozinho; toque num dia para corrigir.</p><div class="week">${dots}</div>
+<h2>Plano (um guia, ajuste à sua energia vocal)</h2>${[1,2,3,4,5,6,0].map(i=>`<div class="step"><div><b>${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][i]}</b><br>${PLAN[i]}</div></div>`).join('')}
+<h2>Autoavaliação da semana</h2><p class="muted">Ouça suas gravações e marque o que já percebe.</p>${checks(SELF,'self',key(m))}`},
+diario(){return `<h1>Diário</h1><p class="muted">Fica salvo neste navegador.</p><label for="txt">O que percebi hoje?</label><textarea id="txt" placeholder="Ex.: sustentei a frase com mais estabilidade; preciso rever a entrada do samba.">${esc(draft)}</textarea><button class="primary wide" data-a="save">Salvar observação</button><p id="msg" role="status"></p>
+${S.notes.length?[...S.notes].reverse().map(x=>`<div class="card"><b>${esc(x.date)}</b><p style="white-space:pre-wrap">${esc(x.text)}</p><button data-a="del" data-id="${x.id}">Excluir</button></div>`).join(''):'<p class="muted">Suas observações aparecerão aqui.</p>'}`}};
+function render(){$('#view').innerHTML=views[tab]()+(stored?'':'<p class="card">Este navegador não está salvando os dados.</p>');
+$('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-a="tab" data-k="${k}" ${k==tab?'aria-current="page"':''}>${v}</button>`).join('')}
+
+let cur=0,left=0,end=0,timer,lock,audio;
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function sleep(){try{lock?.release().catch(()=>{})}catch(e){}lock=null}
+function stop(){clearInterval(timer);if(end)left=Math.max(0,end-Date.now());end=0;sleep()}
+function beep(){try{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=660;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.start(t);o.stop(t+1)}catch(e){}navigator.vibrate?.([180,90,180])}
+const fmt=ms=>{const s=Math.ceil(ms/1000);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function player(){const e=EX[cur];$('#player').innerHTML=`<div><div class="row"><span class="muted">Etapa ${cur+1} de 5</span><button data-a="close" style="flex:none">Fechar</button></div><h1>${e[0]}</h1><p>${e[2]}</p><div id="clock" role="timer">${fmt(left)}</div><p class="muted" style="text-align:center;margin-bottom:auto" id="hint">Sem dor nem aperto. Se incomodar, pare.</p><button class="primary wide" id="play" data-a="play">${end?'Pausar':left<e[1]*60000?'Continuar':'Iniciar'}</button><div class="row" style="margin-top:8px"><button data-a="again">Zerar</button><button data-a="skip">Pular</button><button data-a="finish">Concluir</button></div></div>`}
+function open(i){stop();cur=i;left=EX[i][1]*60000;$('#player').hidden=false;player()}
+function close(){stop();$('#player').hidden=true;render()}
+function next(){const d=day();for(let j=cur+1;j<5;j++)if(!d[j])return open(j);close()}
+function tickClock(){const ms=Math.max(0,end-Date.now());$('#clock').textContent=fmt(ms);if(!ms){stop();beep();set(cur,true);$('#play').textContent='Próxima etapa';$('#play').dataset.a='skip';$('#hint').textContent='Etapa concluída. Beba água se quiser.'}}
+function start(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}end=Date.now()+left;timer=setInterval(tickClock,250);awake()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&end)awake()});
+
+let armed;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const {a,i,k,id}=b.dataset;
+if(a=='tab'){tab=k;render();scrollTo(0,0)}
+else if(a=='note'){tab='diario';render()}
+else if(a=='tick'){set(+i,!day()[i]);render()}
+else if(a=='go'){let j=i!==undefined?+i:EX.findIndex((_,x)=>!day()[x]);open(Math.max(0,j))}
+else if(a=='day'){const x=S.days[k]=S.days[k]||{};if(did(new Date(k+'T12:00'))){x.m=false;EX.forEach((_,j)=>x[j]=false)}else x.m=true;
+save();render()}
+else if(a=='play'){if(end){stop()}else if(left){start()}player()}
+else if(a=='again'){stop();left=EX[cur][1]*60000;player()}
+else if(a=='finish'){set(cur,true);next()}
+else if(a=='skip')next();
+else if(a=='close')close();
+else if(a=='save'){const t=draft.trim();if(!t){$('#msg').textContent='Escreva algo antes de salvar.';return}S.notes.push({id:Date.now(),date:new Date().toLocaleDateString('pt-BR'),text:t});draft='';save();render();$('#msg').textContent='Observação salva.'}
+else if(a=='del'){if(armed!==b){armed=b;b.textContent='Toque de novo para excluir';return}S.notes=S.notes.filter(n=>n.id!=id);save();render()}});
+document.addEventListener('input',e=>{if(e.target.id=='txt')draft=e.target.value});
+document.addEventListener('change',e=>{const {g,id,i}=e.target.dataset;if(g){(S[g][id]=S[g][id]||{})[i]=e.target.checked;save()}});
+render();
+</script></body></html>
